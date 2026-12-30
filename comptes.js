@@ -1,8 +1,9 @@
-// Comptes et sauvegarde en ligne. Tant que CONFIG vaut null, l'outil marche sans compte, dans le navigateur.
-// Pour les activer : coller ici la configuration web du projet Firebase, puis publier firestore.rules.
-const CONFIG = null;
+// Comptes et sauvegarde en ligne (Firebase, projet avant-poste). CONFIG est public par nature : ce sont firestore.rules qui protègent les données.
+// Tant que OUVERT vaut false, l'outil marche sans compte, dans le navigateur.
+const OUVERT = false; // passer à true quand la connexion et les règles sont actives dans Firebase
+const CONFIG = OUVERT && { apiKey: 'AIzaSyDG4UaD04mExjgbrU67ganax1H-LDD3GJE', authDomain: 'avant-poste.firebaseapp.com', projectId: 'avant-poste', appId: '1:311946885037:web:acefc5fb64033a1ead9324' };
 const EN_LIGNE = {
-  actif: !!CONFIG, moi: null, editeur: '', contact: '',
+  actif: !!CONFIG, moi: null, editeur: '', contact: 'ayemanepro@gmail.com',
   async demarrer(cb) {
     if (!CONFIG) return; const charge = f => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = `https://www.gstatic.com/firebasejs/10.12.2/firebase-${f}-compat.js`; s.onload = ok; s.onerror = ko; document.head.append(s); });
     try { await charge('app'); await Promise.all([charge('auth'), charge('firestore')]); firebase.initializeApp(CONFIG); firebase.auth().languageCode = 'fr'; firebase.auth().onAuthStateChanged(u => { this.moi = u; cb(u); }); } catch (e) { console.warn('Comptes indisponibles', e); }
