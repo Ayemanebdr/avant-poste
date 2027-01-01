@@ -22,7 +22,7 @@ const DOCS = {
     ['Le profil', "Master 1 en finance, contrôle de gestion ou équivalent. À l'aise avec les chiffres et Excel, capable d'expliquer simplement et d'aller poser des questions sur le terrain."],
     ['Conditions', "Du 5 octobre 2026 au 26 février 2027, 35 heures par semaine, présence adaptée au rythme de l'école. Gratification au minimum légal. Tutrice : Hélène Marchetti."]] },
   prepa: { t: "Prépare ton entretien", de: 'ines', b: [
-    ['Le déroulé', "Environ 20 minutes avec Hélène Marchetti, en visio. Six questions, une à la fois. Elle décide à la fin. En dessous de 60 sur 100, elle ne vous retient pas tout de suite : vous recevrez ses remarques et vous pourrez repasser."],
+    ['Le déroulé', "Environ 20 minutes avec Hélène Marchetti, en visio. Six questions, une à la fois. Elle décide à la fin. Un coup de pouce est disponible à chaque question. Si c'est trop juste, vous recevez ses remarques et vous repassez."],
     ['Ce qu\'elle évalue', "Votre présentation et votre motivation pour ce poste précis.\nVos bases : coût variable et fixe, marge, budget, écart.\nVos exemples concrets, avec ce que vous avez fait et le résultat.\nVotre connaissance de l'entreprise.\nLa clarté de vos réponses."],
     ['Une méthode simple pour un exemple', "La situation en une phrase, ce que vous deviez faire, ce que vous avez fait, le résultat avec un chiffre si possible."],
     ['Une question à préparer', "Elle vous demandera si vous avez des questions. Ayez-en une vraie, sur le poste ou sur l'entreprise."]] },
@@ -54,7 +54,7 @@ const CV0 = "";
 
 /* Appels et réunions à l'oral */
 const APPELS = {
-  entretien: { de: 'helene', t: 'Entretien de recrutement', ou: 'Visio, 14 h', n: 6, seuil: 60,
+  entretien: { de: 'helene', t: 'Entretien de recrutement', ou: 'Visio, 14 h', n: 6, seuil: 45,
     crit: ['Présentation et motivation pour ce poste', 'Bases de contrôle de gestion', 'Exemples concrets avec résultat', "Connaissance de l'entreprise et de l'offre", 'Clarté et professionnalisme'],
     j: "Tu fais passer un entretien de recrutement pour le stage d'assistant contrôle de gestion. Vouvoie. Tu suis à peu près cet ordre, en adaptant selon ses réponses : présentation, pourquoi ce stage chez nous, une question technique simple (coût fixe ou variable, marge, écart ou budget), un exemple vécu, une mise en situation (un commercial conteste tes chiffres, une erreur découverte après envoi), puis ses questions à toi. Si une réponse est vague, demande une précision au lieu de passer à la suite. Tu ne donnes pas les bonnes réponses et tu ne dis pas s'il est pris." },
   cafe: { de: 'nadia', t: "Pause café avec Nadia", ou: 'Salle de pause', n: 3, crit: ['Curiosité', 'Écoute et questions ouvertes', 'Aisance'],
@@ -209,7 +209,7 @@ SEMAINES.push({ d: 'Vie de stage et écrits' });
 const mail = (id, de, s, m) => ({ k: 'mail', id, de, s, m }), doc = (id, o) => ({ k: 'doc', id, ...o }), mi = (id, o) => ({ k: 'm', id, o }), ap = (id, o) => ({ k: 'ap', id, o });
 const JOURS = [
   { p: 'Candidature', d: 'Lundi 14 septembre 2026', t: 'Une réponse, enfin', i: [
-    mail('x1', 'ines', 'Votre candidature au stage de contrôle de gestion', `Bonjour,\n\nNous avons bien reçu votre candidature pour le stage d'assistant contrôle de gestion, et votre profil a retenu notre attention.\n\nNous serions heureux d'échanger avec vous. Hélène Marchetti, notre responsable administrative et financière, vous propose un entretien en visio le jeudi 17 septembre à 14 h.\n\nVous trouverez l'offre complète dans votre espace. Relisez-la : les questions porteront dessus.\n\nBien cordialement,\nInès Faure\nRessources humaines, Brûlerie Vernay`), doc('offre'), mi('c1')], fin: "Le rendez-vous est pris. Il te reste trois jours pour te préparer." },
+    mail('x1', 'ines', 'Votre candidature au stage de contrôle de gestion', `Bonjour,\n\nNous avons bien reçu votre candidature pour le stage d'assistant contrôle de gestion, et votre profil a retenu notre attention.\n\nNous serions heureux d'échanger avec vous. Hélène Marchetti, notre responsable administrative et financière, vous propose un entretien en visio le jeudi 17 septembre à 14 h.\n\nVous trouverez l'offre complète dans votre espace. Relisez-la : les questions porteront dessus.\n\nBien cordialement,\nInès Faure\nRessources humaines, Brûlerie Vernay`), doc('offre'), mi('c1', 1)], fin: "Le rendez-vous est pris. Il te reste trois jours pour te préparer." },
   { p: 'Candidature', d: 'Jeudi 17 septembre 2026', t: "Le jour de l'entretien", i: [doc('prepa'), ap('entretien')], fin: "L'entretien est terminé. Hélène a promis une réponse demain." },
   { p: 'Candidature', d: 'Vendredi 18 septembre 2026', t: 'La réponse', i: [
     mail('x2', 'ines', 'Bienvenue chez Brûlerie Vernay !', S => `Bonjour,\n\nJ'ai le plaisir de vous annoncer que votre candidature est retenue. Hélène a apprécié votre échange et vous attend le lundi 5 octobre à 9 h.${S.ap.entretien?.avis ? `\n\nElle m'a laissé ce mot pour vous : « ${S.ap.entretien.avis} »` : ''}\n\nPour que tout soit prêt, il nous faut une convention signée. Je vous envoie le projet tout de suite.\n\nÀ très vite,\nInès Faure`), mi('c2')], fin: "La convention corrigée est signée par l'école, l'entreprise et toi. C'est officiel." },
