@@ -11,4 +11,4 @@ Un simulateur gratuit de stage en finance d'entreprise : candidature, entretien,
 
 C'est un entraînement, pas un stage : ni convention, ni attestation. Entreprise, personnes et chiffres sont fictifs.
 
-Construit avec l'aide de Claude. Personnages et décors générés avec ChatGPT. Voix de synthèse produites d'avance avec [Supertonic 3](https://github.com/supertone-inc/supertonic) (modèle sous licence OpenRAIL-M). Lecture des fichiers Excel : [SheetJS](https://sheetjs.com/) (Apache 2.0). Polices : Figtree et Bricolage Grotesque (OFL).
+Construit avec l'aide de Claude. Personnages et décors générés avec ChatGPT. Voix de synthèse produites d'avance avec [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (Kyutai, CC BY 4.0) et [Chatterbox](https://github.com/resemble-ai/chatterbox) (Resemble AI, MIT), à partir des [voix publiées par Kyutai](https://huggingface.co/kyutai/tts-voices) (CC0) et du corpus [CML-TTS](https://openslr.org/146/) (CC BY 4.0). Lecture des fichiers Excel : [SheetJS](https://sheetjs.com/) (Apache 2.0). Polices : Figtree et Bricolage Grotesque (OFL).
