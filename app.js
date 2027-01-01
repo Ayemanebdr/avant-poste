@@ -342,6 +342,13 @@ function vBilan() {
   ${S.hist?.length ? `<section><h2>Tes stages terminés</h2><div class="comp">${S.hist.map(h => `<div><span><b>${OBJ[h.o]}</b><small>${nb(h.d, 'dossier')}</small></span><i style="--w:${h.n}%"></i><strong class="num">${h.n}</strong><em>${mot2(h.n)}</em></div>`).join('')}</div></section>` : ''}
   <details class="raz"><summary>Recommencer depuis le début</summary><p class="mut">Efface tout le stage, candidature comprise. Ton prénom et ton avatar sont gardés.</p><button class="b" style="margin-top:10px" data-a="zero">${zero ? 'Confirmer : tout effacer' : 'Recommencer le stage'}</button></details></div>`;
 }
+/* Sonnerie, tonalité et nouveau message. Le navigateur n'autorise le son qu'après un premier geste. */
+const SON = new Audio(); let sonNom = '', sonTours = 0, sonCle = '';
+function sonner(n, tours = 1) { sonNom = n; sonTours = tours; if (!voix) return; SON.src = `sons/${n}.mp3`; SON.play().catch(() => {}); }
+SON.onended = () => { if (--sonTours > 0) { SON.currentTime = 0; SON.play().catch(() => {}); } else sonNom = ''; };
+function silence() { sonNom = ''; sonTours = 0; SON.pause(); }
+addEventListener('pointerdown', e => { if (sonNom === 'sonnerie' && SON.paused && sonTours > 0 && !e.target.closest?.('#guide')) SON.play().catch(() => {}); });
+function alerter(x) { const k = x?.k || ''; if (k === sonCle) return; sonCle = k; const tel = /^Ton téléphone/.test(x?.t || ''); if (!tel && sonNom === 'sonnerie') silence(); if (tel) sonner('sonnerie', 6); else if (x?.mail) sonner('message'); }
 /* Inès, dans le coin : ce qui vient d'arriver et ce qui attend */
 let vuGuide = '', ouvert = false;
 function nouvelles() {
@@ -354,9 +361,10 @@ function nouvelles() {
   return L;
 }
 function guide() {
-  const g = $('#guide'), v = vue(), nu = document.body.classList.contains('nu'); if (nu || S.tr || /^[at]-/.test(v)) { g.innerHTML = ''; ouvert = false; return; }
+  const g = $('#guide'), v = vue(), nu = document.body.classList.contains('nu'); if (nu || S.tr || /^[at]-/.test(v)) { if (sonNom === 'sonnerie') silence(); g.innerHTML = ''; ouvert = false; return; }
   const L = nouvelles().filter(x => x.h !== v || x.mail && v !== 'mail').filter(x => !(x.mail && v === 'mail')), p = L.find(x => x.pop && vuGuide.split('|').indexOf(x.k) < 0), nb = L.filter(x => x.pop).length, lien = x => `<div class="gl"><b>${esc(x.t)}</b><span>${esc(x.d)}</span><a class="b p" href="#${x.h}" data-a="${x.id ? 'lire' : 'guideva'}" data-id="${x.id || ''}">${x.b}</a></div>`;
   g.innerHTML = `${ouvert ? `<div class="gb" role="dialog" aria-label="Inès t'aide à t'y retrouver"><button class="gx0" data-a="guidex" aria-label="Fermer">×</button><p class="gn">Inès</p>${L.length ? L.slice(0, 3).map(lien).join('') : `<div class="gl"><b>Rien de nouveau.</b><span>${embauche() ? 'Tu es à jour.' : 'Vous êtes à jour.'}</span></div>`}<div class="gr"><a href="#bilan">Mon bilan</a><a href="#memento">Mémento</a><a href="#profil">Mon profil</a><a href="#accueil">Page d'accueil du site</a></div></div>` : p ? `<div class="gb" role="status"><button class="gx0" data-a="guidex" aria-label="Fermer">×</button>${lien(p)}</div>` : ''}<button class="gf" data-a="guide" aria-expanded="${ouvert}" aria-label="Inès, ${nb ? nb + ' nouvelles' : 'aide'}">${face('ines')}${nb ? `<i>${nb}</i>` : ''}</button>`;
+  alerter(p);
 }
 // Un nouveau stage dans la même entreprise : on garde la note du précédent
 function autre(o) { const F = MISSIONS.filter(m => S.m[m.id]?.done && !souple(m)); S = { ...neuf(), profil: { ...S.profil, objectif: o }, offre: S.offre, coach: S.coach, hist: [...(S.hist || []), { o: S.profil.objectif, n: moy(F.map(m => S.m[m.id].score)) || 0, d: F.length }], t: Date.now(), g: (S.g || 0) + 1 }; vuGuide = ''; prenom(); save(); location.hash = 'bureau'; render(); toast('Nouvelle candidature envoyée.'); }
@@ -473,7 +481,7 @@ async function repondreScene(id, de, x) {
   render(true); bas();
 }
 async function dit(id, de, y) {
-  occupe[id] = 1; save(); render(true); bas(); await attendre(500 + Math.min(1100, y.length * 4)); delete occupe[id];
+  occupe[id] = 1; save(); render(true); bas(); if (/^t-/.test(id) && !S.chat[id]?.length) { sonner('tonalite'); await attendre(2100); if (vue() !== id) { delete occupe[id]; return; } } await attendre(500 + Math.min(1100, y.length * 4)); delete occupe[id];
   (S.chat[id] ??= []).push({ r: 'eux', x: y }); save(); render(true); bas(); if (/^[alt]-/.test(id) && vue() === id) dire(de, repliques(id, y, de));
 }
 /* Échanges libres : analyse par règles */
@@ -521,7 +529,7 @@ async function avisFichier(m, st, w) { const f = w.nf || 0; w.avis = f === 0 ? "
 const demandeIA = (m, i) => { const st = m.steps[i]; return `Tu es responsable financière dans une PME et tutrice de stage. Relis mon texte avec exigence et bienveillance.\n\nContexte : ${m.mail}\n\nDestinataire : ${st.to}\nConsigne : ${st.brief}\nCritères : ${st.rub.join(' ; ')}\n\nMon texte :\n${ms(m.id).d[i]?.x || ''}\n\nDis-moi ce qui est réussi, ce que je dois corriger, et propose une meilleure formulation pour les deux phrases les plus faibles. N'écris pas tout le texte à ma place.`; };
 
 /* ---------- voix et micro du navigateur ---------- */
-// Les répliques connues ont une vraie voix enregistrée d'avance (voix/). Le reste passe par la voix du navigateur.
+// Les répliques connues ont une vraie voix enregistrée d'avance (voix/). Le reste s'affiche sans voix.
 const clef = (g, t) => hach(g + '|' + t).toString(36), phrases = t => t.match(/[^.!?…]+[.!?…]+\s*|[^.!?…]+$/g) || [t];
 function decoupe(g, x) {
   const P = phrases(x.replace(/\s+/g, ' ').trim()), L = [];
@@ -529,17 +537,16 @@ function decoupe(g, x) {
   return L;
 }
 function voixNavigateur() {
-  const s = window.speechSynthesis, st = [], ln = [], A = new Audio(); let jeton = 0, lache = null; const etat = (state, reason) => st.forEach(f => f({ state, reason }));
-  const T = { buttery: [1, 0], airy: [1.05, 1], glassy: [1, 2], rounded: [.95, 3] };
+  const st = [], ln = [], A = new Audio(); let jeton = 0, lache = null; const etat = (state, reason) => st.forEach(f => f({ state, reason }));
   const fichier = k => new Promise((ok, ko) => { lache = ok; A.onended = ok; A.onerror = () => ko({ code: 'fichier' }); A.src = `voix/${k}.mp3`; A.play().catch(e => ko({ code: e?.name === 'NotAllowedError' ? 'no_gesture' : 'fichier' })); });
-  const robot = (t, voice) => new Promise((ok, ko) => { if (!s || !window.SpeechSynthesisUtterance) return ok(); const V = s.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => /natural|online|premium|enhanced/i.test(b.name) - /natural|online|premium|enhanced/i.test(a.name)), H = V.filter(v => /thomas|henri|paul|claude|remy|rémy|homme|male\b|daniel|nicolas/i.test(v.name)), F = V.filter(v => !H.includes(v)), u = new SpeechSynthesisUtterance(t), [p, r] = T[voice] || [1, 0], B = r === 3 && H.length ? H : F.length ? F : V; lache = ok; u.lang = 'fr-FR'; if (B.length) u.voice = B[0]; u.pitch = p; u.onend = ok; u.onerror = e => ko({ code: /interrupt|cancel/.test(e.error) ? 'stopped' : e.error === 'not-allowed' ? 'no_gesture' : 'upstream_error' }); s.speak(u); });
-  const couper = () => { jeton++; A.pause(); s?.cancel(); lache?.(); lache = null; };
+  /* Jamais de voix robot : une réplique sans enregistrement reste écrite à l'écran. */
+  const couper = () => { jeton++; A.pause(); lache?.(); lache = null; };
   const lire = async L => { couper(); const moi = jeton; etat('starting');
     const M = L.flatMap((l, i) => decoupe(l.voix || l.id, l.text).map(q => ({ ...q, l, i })));
-    try { for (const [n, q] of M.entries()) { const suiv = M[n + 1]?.k; if (suiv) { const p = new Audio(); p.preload = 'auto'; p.src = `voix/${suiv}.mp3`; } etat('speaking'); ln.forEach(f => f({ line: q.i, id: q.l.id })); if (q.k) await fichier(q.k).catch(e => { if (e.code !== 'fichier') throw e; return robot(q.t, q.l.voice); }); else await robot(q.t, q.l.voice); if (moi !== jeton) throw { code: 'stopped' }; if (n < M.length - 1) { await attendre(q.l !== M[n + 1].l ? 420 : 160); if (moi !== jeton) throw { code: 'stopped' }; } } }
+    try { for (const [n, q] of M.entries()) { const suiv = M[n + 1]?.k; if (suiv) { const p = new Audio(); p.preload = 'auto'; p.src = `voix/${suiv}.mp3`; } etat('speaking'); ln.forEach(f => f({ line: q.i, id: q.l.id })); if (q.k) await fichier(q.k).catch(async e => { if (e.code !== 'fichier' || moi !== jeton) throw e; await attendre(500); if (moi === jeton) await fichier(q.k); }); if (moi !== jeton) throw { code: 'stopped' }; if (n < M.length - 1) { await attendre(q.l !== M[n + 1].l ? 420 : 160); if (moi !== jeton) throw { code: 'stopped' }; } } }
     catch (e) { if (moi === jeton) etat('idle', e.code); throw e; }
     etat('idle', 'completed'); };
-  s?.getVoices(); return { speak: x => lire(Array.isArray(x) ? x : [{ text: x }]), add: x => lire(x), stop: async () => { couper(); etat('idle', 'stopped'); }, onState: f => { st.push(f); }, onLine: f => { ln.push(f); } };
+  return { speak: x => lire(Array.isArray(x) ? x : [{ text: x }]), add: x => lire(x), stop: async () => { couper(); etat('idle', 'stopped'); }, onState: f => { st.push(f); }, onLine: f => { ln.push(f); } };
 }
 function microNavigateur() {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return null; let P = [], F = [], E = [], r = null, veut = false, fin = null; const etat = (state, reason) => E.forEach(f => f({ state, reason }));
