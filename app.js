@@ -114,7 +114,7 @@ const FOND = { helene: '#f3b9c3', karim: '#a9d5c4', solene: '#b9c8ee', thomas: '
 const PERSOS = [['a', 'Cheveux courts bouclés, barbe'], ['b', 'Longues tresses'], ['c', 'Cheveux ondulés châtains'], ['d', 'Carré blond'], ['e', 'Boucles brunes'], ['f', 'Voile beige'], ['g', 'Cheveux noirs lisses'], ['h', 'Longs cheveux bruns']];
 const TENUES = ['Costume', 'Chemise', 'Col zippé', 'Blazer'];
 const AV0 = { c: 'a', o: '2', l: '0' };
-const avatar = a => { const x = { ...AV0, ...a }; if (!PERSOS.some(p => p[0] === x.c)) x.c = 'a'; return `moi-${x.c}${x.o}${x.l}`; };
+const avatar = a => { const x = { ...AV0, ...a }; if (!PERSOS.some(p => p[0] === x.c)) x.c = 'a'; if (!/^[0-3]$/.test(x.o)) x.o = '2'; if (!/^[01]$/.test(x.l)) x.l = '0'; return `moi-${x.c}${x.o}${x.l}`; };
 function face(g, cl = '') {
   if (g !== 'moi' && !FOND[g]) return ''; const gd = /\bgd\b/.test(cl);
   return `<img class="tete ${cl}" src="img/${g === 'moi' ? avatar(S.profil?.av) : g}.webp" width="${gd ? 132 : 42}" height="${gd ? 132 : 42}" alt="" loading="lazy" style="background:${g === 'moi' ? '#ffc9b8' : FOND[g]}">`;
@@ -572,7 +572,7 @@ function vAccueil() {
 }
 let brou = null;
 function vProfil() {
-  const p = brou ??= { prenom: '', formation: '', objectif: 'cdg', ...S.profil, av: { ...AV0, ...S.profil?.av } }, a = p.av, old = S.profil, im = (x, t) => `<img src="img/${avatar({ ...a, ...x })}.webp" alt="${t}" width="96" height="96">`;
+  const p = brou ??= { prenom: '', formation: '', objectif: 'cdg', ...S.profil, av: { ...AV0, ...S.profil?.av } }, a = p.av = { ...p.av, l: /^[01]$/.test(p.av.l) ? p.av.l : '0' }, old = S.profil, im = (x, t) => `<img src="img/${avatar({ ...a, ...x })}.webp" alt="${t}" width="96" height="96">`;
   const grp = (k, lab, L) => `<fieldset><legend>${lab}</legend><div class="chx ${k}">${L.map(([v, t]) => `<button type="button" data-a="av" data-part="${k}" data-v="${v}" aria-pressed="${String(a[k]) === String(v)}">${k === 'c' ? im({ c: v }, t) : `${im({ [k]: v }, '')}<span>${t}</span>`}</button>`).join('')}</div></fieldset>`;
   return `<div class="page prof"><a class="b" style="display:inline-block;${LIEN}" href="#${old ? 'bureau' : 'accueil'}">Retour</a><div class="pg"><div class="badge"><img src="img/${avatar(a)}.webp" alt="Ton avatar"><b>${esc(p.prenom || 'Ton prénom')}</b><span>Stagiaire, contrôle de gestion</span><small>Brûlerie Vernay</small></div>
   <div><h1>${old ? 'Ton profil' : 'Qui postule ?'}</h1><p class="mut" style="margin-top:8px">Ton équipe t'appellera par ton prénom. Ton objectif sert à te conseiller les bons dossiers.</p><label for="p-prenom">Ton prénom</label><input id="p-prenom" data-p="prenom" maxlength="24" autocomplete="given-name" value="${esc(p.prenom)}"><label for="p-formation">Ta formation</label><input id="p-formation" data-p="formation" maxlength="60" placeholder="Master 1 finance, BTS CG, licence…" value="${esc(p.formation)}"><label for="p-objectif">Ce que tu vises</label><select id="p-objectif" data-p="objectif">${Object.entries(OBJ).map(([k, o]) => `<option value="${k}" ${p.objectif === k ? 'selected' : ''}>${o[0]}</option>`).join('')}</select>
