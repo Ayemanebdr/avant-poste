@@ -74,7 +74,7 @@ const APPELS = {
 };
 
 /* Nouvelles missions */
-const RAPPORT = (id, mois, faits, brief) => ({ id, s: 8, t: `Rapport de ${mois}`, de: 'helene', min: 25,
+const RAPPORT = (id, mois, faits, brief) => ({ id, s: 8, t: `Rapport ${/^[aeiouyéh]/i.test(mois) ? "d'" : 'de '}${mois}`, de: 'helene', min: 25,
   mail: `Bonjour,\n\nFin de mois : envoie-moi ton rapport, une demi-page. Ce que tu as fait, ce que tu as appris des chiffres, ce qui a coincé, ce que tu veux faire le mois prochain.\n\nGarde-les bien : assemblés, ils feront la moitié de ton rapport de stage.\n\nHélène`,
   cours: [['Un bon rapport mensuel', 'Des faits, un résultat chiffré, une difficulté et ce que tu as fait pour la régler. Pas une liste de tâches.']],
   docs: [{ t: 'Ton mois en bref', h: ['Sujet', 'À retenir'], r: faits }],
